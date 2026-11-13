@@ -5,7 +5,6 @@ wget -nv https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh -
 sudo bash ~/Downloads/Miniconda3-latest-Linux-x86_64.sh -b -p /opt/conda
 sudo chmod -Rf 775 /opt/conda
 sudo chown -Rf brijeshdhaker:root /opt/conda
-```
 
 export PATH=/opt/conda/bin:$PATH
 
@@ -19,12 +18,16 @@ conda install mamba -c conda-forge
 conda init bash
 
 conda init --reverse --all
-#
-#### Path entry for conda package manager
+```
+
+##### Path entry for conda package manager
+
 ```bash
+
 export PATH=/opt/conda/bin:$PATH
 export PYSPARK_PYTHON=/opt/conda/envs/env_python3_11_13/bin/python
 export PYSPARK_DRIVER_PYTHON=/opt/conda/envs/env_python3_11_13/bin/python
+
 ```
 
 #### Create Conda Virtual Env : Python 3.11.13
@@ -64,25 +67,17 @@ hdfs dfs –put /apps/python/env_python_39_20221125.tar.gz /archives/pyspark/
 hdfs dfs -copyFromLocal /apps/python/env_python_39_20221125.tar.gz /archives/pyspark/env_python_39_20221125.tar.gz
 hadoop fs -chmod 775 /archives/pyspark/env_python_39_20221125.tar.gz
 
-#
-# List Conda Virtual Environments
-#
+## List Conda Virtual Environments
 conda env list
 conda info --envs
 
-#
-# List Conda Virtual Environments Libraries
-#
+## List Conda Virtual Environments Libraries
 conda list
 
-#
-#
-#
+## 
 conda env remove --name env_python3_11_13
 
-#
-#
-#
+## 
 conda rename -n base  env_python3_11_13
 conda rename -p /opt/conda base
 

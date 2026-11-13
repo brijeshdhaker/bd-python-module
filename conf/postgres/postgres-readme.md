@@ -15,16 +15,20 @@ postgres-# \dt
 
 postgres=# \c testdb;
 
+--- list all databases
+\list or \l: 
 
-\list or \l: list all databases
+--- connect to a certain database
+\c <db name>: 
 
-\c <db name>: connect to a certain database
+--- list all tables in the current database using your search_path
+\dt: 
 
-\dt: list all tables in the current database using your search_path
-
-\dt *.: list all tables in the current database regardless your search_path
+-- list all tables in the current database regardless your search_path
+\dt *.: 
 
 \dn+ --list schemas
 
 postgres=# DROP DATABASE testdb;
+
 ```
