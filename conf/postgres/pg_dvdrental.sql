@@ -140,24 +140,45 @@ ORDER BY
 -- A PostgreSQL self-join is a regular join that joins a table to itself using the INNER JOIN or LEFT JOIN.
 -- Self-joins are very useful for querying hierarchical data or comparing rows within the same table.
 
+CREATE TABLE departments (
+  department_id serial PRIMARY KEY,
+  department_name VARCHAR (255) NOT NULL
+);
+
+INSERT INTO departments (department_name)
+VALUES
+  ('Sales'),
+  ('Marketing'),
+  ('HR'),
+  ('IT'),
+  ('Security'),
+  ('Admin'),
+  ('Production');
+
+SELECT * FROM departments;
+
+DROP TABLE employee;
+
 CREATE TABLE employee (
   employee_id INT PRIMARY KEY,
   first_name VARCHAR (255) NOT NULL,
   last_name VARCHAR (255) NOT NULL,
   manager_id INT,
+  department_id INTEGER,
   FOREIGN KEY (manager_id) REFERENCES employee (employee_id) ON DELETE CASCADE
 );
 
-INSERT INTO employee (employee_id, first_name, last_name, manager_id)
+INSERT INTO employee (employee_id, first_name, last_name, manager_id, department_id)
 VALUES
-  (1, 'Windy', 'Hays', NULL),
-  (2, 'Ava', 'Christensen', 1),
-  (3, 'Hassan', 'Conner', 1),
-  (4, 'Anna', 'Reeves', 2),
-  (5, 'Sau', 'Norman', 2),
-  (6, 'Kelsie', 'Hays', 3),
-  (7, 'Tory', 'Goff', 3),
-  (8, 'Salley', 'Lester', 3);
+  (1, 'Windy', 'Hays', NULL, 1),
+  (2, 'Ava', 'Christensen', 1, 1),
+  (3, 'Hassan', 'Conner', 1, 2),
+  (4, 'Anna', 'Reeves', 2, 3),
+  (5, 'Sau', 'Norman', 2, 4),
+  (6, 'Kelsie', 'Hays', 3, NULL),
+  (7, 'Tory', 'Goff', 3, 4),
+  (8, 'Salley', 'Lester', 3, 5)
+  RETURNING *;
 
 SELECT * FROM employee;
 
@@ -196,32 +217,74 @@ FROM
   AND f1.length = f2.length;
 
 --
+-- Full Outer JOIN
 --
+
+-- The following query uses the FULL OUTER JOIN to query data from both employees and departments tables:
+
+SELECT
+  first_name,
+  department_name
+FROM
+  employee e
+FULL OUTER JOIN departments d
+  ON d.department_id = e.department_id;
+
+-- The following example uses the FULL OUTER JOIN with a WHERE clause to find the department that does not have any employees:
+SELECT
+  first_name,
+  department_name
+FROM
+  employee e
+FULL OUTER JOIN departments d
+  ON d.department_id = e.department_id
+WHERE
+  first_name IS NULL;
+
+
+-- The following example uses the FULL OUTER JOIN clause with a WHERE clause to find employees who do not belong to any department:
+SELECT
+  first_name,
+  department_name
+FROM
+  employee e
+FULL OUTER JOIN departments d
+  ON d.department_id = e.department_id
+WHERE
+  department_name IS NULL;
+
+
 --
-CREATE TABLE departments (
-  department_id serial PRIMARY KEY,
-  department_name VARCHAR (255) NOT NULL
-);
+-- The following shows the syntax of the PostgreSQL NATURAL JOIN clause:
+--
 
-CREATE TABLE employees (
-  employee_id serial PRIMARY KEY,
-  employee_name VARCHAR (255),
-  department_id INTEGER
-);
+SELECT *
+FROM employee
+NATURAL JOIN departments;
 
-INSERT INTO departments (department_name)
-VALUES
-  ('Sales'),
-  ('Marketing'),
-  ('HR'),
-  ('IT'),
-  ('Production');
 
-INSERT INTO employees (employee_name, department_id)
-VALUES
-  ('Bette Nicholson', 1),
-  ('Christian Gable', 1),
-  ('Joe Swank', 2),
-  ('Fred Costner', 3),
-  ('Sandra Kilmer', 4),
-  ('Julia Mcqueen', NULL);
+SELECT *
+FROM film_category
+NATURAL JOIN category;
+
+SELECT *
+FROM category
+JOIN film_category USING (category_id);
+
+SELECT *
+FROM category
+JOIN film_category ON category.category_id = film_category.category_id
+
+
+SELECT	*
+FROM film_category
+INNER JOIN category USING (category_id);
+
+SELECT *
+FROM category
+NATURAL LEFT JOIN film_category USING (category_id);
+
+
+SELECT *
+FROM category
+JOIN film_category USING (category_id);
