@@ -249,8 +249,8 @@ services:
   ## Postgres Server
   postgres:
     image: pgvector/pgvector:pg17
-    container_name: postgresql
-    hostname: postgresql.sandbox.net
+    container_name: postgres
+    hostname: postgres.sandbox.net
     restart: always
     # set shared memory limit when using docker compose
     shm_size: 128mb
@@ -261,7 +261,7 @@ services:
       # - sandbox_apps_path:/apps
       - /apps/sandbox/postgres/data:/var/lib/postgresql/data
       - ./conf/postgres/postgres.conf:/etc/postgresql/postgresql.conf
-      #- ./conf/postgres/init-user-db.sh:/docker-entrypoint-initdb.d/init-user-db.sh
+      # - ./conf/postgres/init-user-db.sh:/docker-entrypoint-initdb.d/init-user-db.sh
       - type: tmpfs
         target: /dev/shm
         tmpfs:
