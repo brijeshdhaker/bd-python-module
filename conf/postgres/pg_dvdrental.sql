@@ -7,6 +7,44 @@ FROM information_schema.tables
 WHERE table_schema = 'public' 
 AND table_type = 'BASE TABLE';
 
+
+
+SELECT
+    f.film_id,
+    title,
+    name category_name
+FROM
+    film f
+    INNER JOIN film_category fc
+        ON fc.film_id = f.film_id
+    INNER JOIN category c
+        ON c.category_id = fc.category_id
+ORDER BY
+    title;
+
+---
+--- series
+---
+SELECT generate_series(1,20,2);
+SELECT * FROM generate_series(
+    '2024-03-29 00:00:00'::timestamp,
+    '2024-03-29 23:00:00'::timestamp,
+    '1 hour'::interval
+);
+
+SELECT * FROM generate_series(
+   '2024-11-02 00:00 -04:00'::timestamptz,
+   '2024-11-05 00:00 -05:00'::timestamptz,
+   '1 day'::interval,
+   'America/New_York'
+);
+
+---
+--- uuid
+---
+SELECT gen_random_uuid();
+
+
 ---
 --- TIME
 ---
