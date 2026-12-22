@@ -7,6 +7,122 @@ FROM information_schema.tables
 WHERE table_schema = 'public' 
 AND table_type = 'BASE TABLE';
 
+---
+--- TIME
+---
+CREATE TABLE shifts (
+    id serial PRIMARY KEY,
+    shift_name VARCHAR NOT NULL,
+    start_at TIME NOT NULL,
+    end_at TIME NOT NULL
+);
+INSERT INTO shifts(shift_name, start_at, end_at)
+VALUES('Morning', '08:00:00', '12:00:00'),
+      ('Afternoon', '13:00:00', '17:00:00'),
+      ('Night', '18:00:00', '22:00:00');
+
+
+SELECT CURRENT_TIME;
+SELECT CURRENT_TIME(5);
+
+SELECT LOCALTIME;
+SELECT LOCALTIME(0);
+
+
+SELECT LOCALTIME AT TIME ZONE 'UTC-5:30';
+SELECT LOCALTIME AT TIME ZONE 'Asia/Kolkata';
+
+
+SELECT
+    LOCALTIME,
+    EXTRACT (HOUR FROM LOCALTIME) as hour,
+    EXTRACT (MINUTE FROM LOCALTIME) as minute,
+    EXTRACT (SECOND FROM LOCALTIME) as second,
+    EXTRACT (milliseconds FROM LOCALTIME) as milliseconds;
+
+SELECT time '10:00' - time '02:00' AS result;
+
+SELECT LOCALTIME + interval '2 hours' AS result;
+
+---
+--- DATE
+---
+SELECT NOW();
+
+SELECT NOW()::date;
+
+SELECT NOW() AT TIME ZONE 'UTC-5:30';
+SELECT NOW() AT TIME ZONE 'Asia/Kolkata';
+
+SELECT CURRENT_DATE;
+
+CREATE TABLE hires (
+  employee_id SERIAL PRIMARY KEY,
+  first_name VARCHAR (255) NOT NULL,
+  last_name VARCHAR (255) NOT NULL,
+  birth_date DATE NOT NULL,
+  hire_date DATE NOT NULL
+);
+INSERT INTO hires (first_name, last_name, birth_date, hire_date)
+VALUES ('Shannon','Freeman','1980-01-01','2005-01-01'),
+       ('Sheila','Wells','1978-02-05','2003-01-01'),
+       ('Ethel','Webb','1975-01-01','2001-01-01')
+RETURNING *;
+
+SELECT
+	employee_id,
+	first_name,
+	last_name,
+  AGE('2026-01-01', '1983-05-05'::date) AS age_on_2026,
+  AGE('1983-05-05'::date) AS age_on_today,
+	EXTRACT (YEAR FROM birth_date) AS YEAR,
+	EXTRACT (MONTH FROM birth_date) AS MONTH,
+	EXTRACT (DAY FROM birth_date) AS DAY
+FROM
+	hires;
+
+---
+--- PostgreSQL common table expression (CTE)
+--- 
+WITH action_films AS (
+  SELECT
+    f.title,
+    f.length
+  FROM
+    film f
+    INNER JOIN film_category fc USING (film_id)
+    INNER JOIN category c USING(category_id)
+  WHERE
+    c.name = 'Action'
+)
+SELECT * FROM action_films;
+
+---
+--- PostgreSQL recursive query example
+---
+
+-- Use the WITH RECURSIVE syntax to define a recursive query.
+-- Use a recursive query to deal with hierarchical or nested data structures such as trees or graphs.
+
+WITH RECURSIVE subordinates AS (
+  SELECT
+    employee_id,
+    manager_id,
+    first_name || ' ' ||last_name AS full_name
+  FROM
+    employee
+  WHERE
+    employee_id = 2
+  UNION
+  SELECT
+    e.employee_id,
+    e.manager_id,
+    e.first_name || ' ' || e.last_name AS full_name
+  FROM
+    employee e
+    INNER JOIN subordinates s ON s.employee_id = e.manager_id
+)
+SELECT * FROM subordinates;
 
 ---
 --- Use INNER JOIN clauses to select data from two or more related tables and return rows that have matching values in all tables.
@@ -268,12 +384,16 @@ WHERE
 
 SELECT *
 FROM employee
-NATURAL JOIN department;
+NATURAL INNER JOIN department;
 
 
 SELECT *
 FROM film_category
-NATURAL JOIN category;
+NATURAL INNER JOIN category;
+
+SELECT *
+FROM category
+NATURAL JOIN film_category;
 
 SELECT *
 FROM category
@@ -290,7 +410,7 @@ INNER JOIN category USING (category_id);
 
 SELECT *
 FROM category
-NATURAL LEFT JOIN film_category USING (category_id);
+NATURAL LEFT JOIN film_category
 
 
 SELECT *

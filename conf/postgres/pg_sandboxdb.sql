@@ -1,3 +1,6 @@
+-- 
+
+
 
 --
 --
@@ -31,11 +34,9 @@ VALUES
   ('Sandra Kilmer', 4),
   ('Julia Mcqueen', NULL);
 
-
-
-
 -- 1) Basic PostgreSQL NATURAL JOIN example
-SELECT *
+SELECT
+
 FROM products
 NATURAL JOIN categories
 
