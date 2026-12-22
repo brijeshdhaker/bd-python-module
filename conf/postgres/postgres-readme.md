@@ -48,59 +48,67 @@ psql -h postgres.sandbox.net -p 5432 -U postgres sandboxdb
 psql -h postgres.sandbox.net -p 5432 -U postgres dvdrental
 
 ```
+# login
+```sql
 
-# list schemas
-```sqlite-psql
-postgres-# \l
-```
+-- to confirm the role lists Login under its attributes
+\du
+-- list schemas
+\l
+-- list tables in current schema
+\dt
+-- list tables in all schemas:
+\dt *.*
+-- list with more details (includes size and description).
+\dt+ 
 
-# List tables
-```sqlite-psql
-postgres-# \dt
+-- connect to a certain database
+\c dvdrental;
 
-postgres=# \c testdb;
-
---- list all databases
+-- list all databases
 \list or \l: 
-
---- connect to a certain database
-\c <db name>: 
 
 -- list tables and views
 \d
 
---- list all tables in the current database using your search_path
+-- list all tables in the current database using your search_path
 \dt: 
 
 -- list all tables in the current database regardless your search_path
 \dt *.: 
 \dt+
 
-\dn+ --list schemas
+-- list schemas
+\dn+ 
+
+-- quit
+\q
+
+```  
 
 postgres=# DROP DATABASE testdb;
 
-\q --quit
-
-```
 # Export Dump
 ```bash
 
 YYYYMMDD=`(date "+%Y%m%d")`
-pg_dump -h postgres.sandbox.net -U pgadmin -d sandboxdb -f /home/brijeshdhaker/IdeaProjects/bd-python-module/conf/postgres/pg_dump_${YYYYMMDD}.sql
+
+pg_dump -h postgres.sandbox.net -U pgadmin -d sandboxdb -f /home/brijeshdhaker/IdeaProjects/bd-python-module/conf/postgres/pg_dump_sandboxdb_${YYYYMMDD}.sql
+
+pg_dump -h postgres.sandbox.net -U pgadmin -d dvdrental -f /home/brijeshdhaker/IdeaProjects/bd-python-module/conf/postgres/pg_dump_dvdrental_${YYYYMMDD}.sql
 
 # compress 
-pg_dump -h postgres.sandbox.net -U pgadmin -d sandboxdb -Fc -b -v -f /home/brijeshdhaker/IdeaProjects/bd-python-module/conf/postgres/pg_dump_${YYYYMMDD}.sql
+pg_dump -h postgres.sandbox.net -U pgadmin -d dvdrental -Fc -b -v -f /home/brijeshdhaker/IdeaProjects/bd-python-module/conf/postgres/pg_dump_dvdrental_${YYYYMMDD}.tar
 
 ```
 # Import Dump
 ```bash
 
-psql -h postgres.sandbox.net -U pgadmin -d sandboxdb -f /home/brijeshdhaker/IdeaProjects/bd-python-module/conf/postgres/postgres.sql
+psql -h postgres.sandbox.net -U pgadmin -d sandboxdb -f /home/brijeshdhaker/IdeaProjects/bd-python-module/conf/postgres/pg_dump_sandboxdb_20261221.sql
 
 # *.taz,*.zip
-pg_restore -U pgadmin -d sandboxdb -v /path/dump.backup
+pg_restore -U pgadmin -d sandboxdb -v /home/brijeshdhaker/IdeaProjects/bd-python-module/conf/postgres/pg_dump_dvdrental_20261222.tar
 
-pg_restore -h postgres.sandbox.net -U pgadmin -d dvdrental /home/brijeshdhaker/IdeaProjects/bd-python-module/conf/postgres/dvdrental.tar
+pg_restore -h postgres.sandbox.net -U pgadmin -d dvdrental /home/brijeshdhaker/IdeaProjects/bd-python-module/conf/postgres/pg_dump_dvdrental_20261222.tar
 
 ```

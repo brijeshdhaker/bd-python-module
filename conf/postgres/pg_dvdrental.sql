@@ -1,4 +1,13 @@
 
+set search_path TO public;
+show search_path;
+
+SELECT table_catalog, table_name, table_schema, table_type 
+FROM information_schema.tables 
+WHERE table_schema = 'public' 
+AND table_type = 'BASE TABLE';
+
+
 ---
 --- Use INNER JOIN clauses to select data from two or more related tables and return rows that have matching values in all tables.
 ---
@@ -140,12 +149,12 @@ ORDER BY
 -- A PostgreSQL self-join is a regular join that joins a table to itself using the INNER JOIN or LEFT JOIN.
 -- Self-joins are very useful for querying hierarchical data or comparing rows within the same table.
 
-CREATE TABLE departments (
+CREATE TABLE department (
   department_id serial PRIMARY KEY,
   department_name VARCHAR (255) NOT NULL
 );
 
-INSERT INTO departments (department_name)
+INSERT INTO department (department_name)
 VALUES
   ('Sales'),
   ('Marketing'),
@@ -153,9 +162,10 @@ VALUES
   ('IT'),
   ('Security'),
   ('Admin'),
-  ('Production');
+  ('Production')
+RETURNING *;
 
-SELECT * FROM departments;
+SELECT * FROM department;
 
 DROP TABLE employee;
 
@@ -183,8 +193,6 @@ VALUES
 SELECT * FROM employee;
 
 --  1) Querying hierarchical data example
-
-
 SELECT
   e.first_name || ' ' || e.last_name employee,
   m.first_name || ' ' || m.last_name manager
@@ -227,7 +235,7 @@ SELECT
   department_name
 FROM
   employee e
-FULL OUTER JOIN departments d
+FULL OUTER JOIN department d
   ON d.department_id = e.department_id;
 
 -- The following example uses the FULL OUTER JOIN with a WHERE clause to find the department that does not have any employees:
@@ -236,7 +244,7 @@ SELECT
   department_name
 FROM
   employee e
-FULL OUTER JOIN departments d
+FULL OUTER JOIN department d
   ON d.department_id = e.department_id
 WHERE
   first_name IS NULL;
@@ -248,7 +256,7 @@ SELECT
   department_name
 FROM
   employee e
-FULL OUTER JOIN departments d
+FULL OUTER JOIN department d
   ON d.department_id = e.department_id
 WHERE
   department_name IS NULL;
@@ -260,7 +268,7 @@ WHERE
 
 SELECT *
 FROM employee
-NATURAL JOIN departments;
+NATURAL JOIN department;
 
 
 SELECT *
