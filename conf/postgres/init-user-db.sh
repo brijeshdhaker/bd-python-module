@@ -10,12 +10,16 @@ psql -v ON_ERROR_STOP=1 --host $POSTGRES_HOST --username "$POSTGRES_USER" --dbna
 	SELECT 'CREATE DATABASE dvdrental' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'dvdrental')\gexec
 
 	-- create role
-	CREATE ROLE pgdbo;
+	CREATE ROLE pgdbo SUPERUSER;
+	-- CREATE ROLE pgdbo SUPERUSER LOGIN PASSWORD '$POSTGRES_ADMIN_PASSWORD';
+	-- ALTER USER pgdbo NOSUPERUSER;
 
 	-- enable login and set/update password:
-	-- ALTER ROLE pgdbo WITH LOGIN PASSWORD '$POSTGRES_ADMIN_PASSWORD';
+	-- ALTER ROLE pgdbo WITH LOGIN PASSWORD '$PGPASSWORD';
 	-- ALTER ROLE pgdbo WITH LOGIN;
 	
+	CREATE ROLE t692798 LOGIN PASSWORD '$PGPASSWORD';
+
 	-- grants to the role 	
 	GRANT CONNECT ON DATABASE appdb TO pgdbo;
 	GRANT USAGE ON SCHEMA public TO pgdbo;

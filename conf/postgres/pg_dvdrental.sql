@@ -1,13 +1,87 @@
 
+-- psql -h postgres.sandbox.net -d dvdrental -U postgres -W
+
 set search_path TO public;
 show search_path;
+
+select current_user;
+select session_user;
+
+SELECT current_role;
+
+SET dvdrental.user_id = 'pgadmin';
+select current_setting('dvdrental.user_id');
+select current_setting('dvdrental.user_id', true);
+
+SELECT datname FROM pg_database;
 
 SELECT table_catalog, table_name, table_schema, table_type 
 FROM information_schema.tables 
 WHERE table_schema = 'public' 
 AND table_type = 'BASE TABLE';
 
+SELECT *
+FROM pg_catalog.pg_tables
+WHERE schemaname != 'pg_catalog' AND
+    schemaname != 'information_schema';
 
+SELECT
+  column_name,
+  data_type,
+  character_maximum_length,
+  is_nullable,
+  column_default
+FROM
+  information_schema.columns
+WHERE
+  table_name = 'film';
+
+SELECT
+  title,
+  length,
+  CASE WHEN length > 0
+    AND length <= 50 THEN 'Short' WHEN length > 50
+    AND length <= 120 THEN 'Medium' WHEN length > 120 THEN 'Long' 
+  END duration
+FROM
+  film
+ORDER BY
+  title;
+
+SELECT
+  SUM (
+    CASE WHEN rental_rate = 0.99 THEN 1 ELSE 0 END
+  ) AS "Economy",
+  SUM (
+    CASE WHEN rental_rate = 2.99 THEN 1 ELSE 0 END
+  ) AS "Mass",
+  SUM (
+    CASE WHEN rental_rate = 4.99 THEN 1 ELSE 0 END
+  ) AS "Premium"
+FROM
+  film;  
+
+SELECT title,
+       rating,
+       CASE rating
+           WHEN 'G' THEN 'General Audiences'
+           WHEN 'PG' THEN 'Parental Guidance Suggested'
+           WHEN 'PG-13' THEN 'Parents Strongly Cautioned'
+           WHEN 'R' THEN 'Restricted'
+           WHEN 'NC-17' THEN 'Adults Only'
+       END rating_description
+FROM film
+ORDER BY title;
+
+
+SELECT
+  SUM(CASE rating WHEN 'G' THEN 1 ELSE 0 END) "General Audiences",
+  SUM(CASE rating WHEN 'PG' THEN 1 ELSE 0 END) "Parental Guidance Suggested",
+  SUM(CASE rating WHEN 'PG-13' THEN 1 ELSE 0 END) "Parents Strongly Cautioned",
+  SUM(CASE rating WHEN 'R' THEN 1 ELSE 0 END) "Restricted",
+  SUM(CASE rating WHEN 'NC-17' THEN 1 ELSE 0 END) "Adults Only"
+FROM
+  film;
 
 SELECT
     f.film_id,
@@ -26,6 +100,7 @@ ORDER BY
 --- series
 ---
 SELECT generate_series(1,20,2);
+
 SELECT * FROM generate_series(
     '2024-03-29 00:00:00'::timestamp,
     '2024-03-29 23:00:00'::timestamp,

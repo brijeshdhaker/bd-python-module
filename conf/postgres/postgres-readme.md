@@ -53,12 +53,16 @@ psql -h postgres.sandbox.net -p 5432 -U postgres dvdrental
 
 -- to confirm the role lists Login under its attributes
 \du
+
 -- list schemas
 \l
+
 -- list tables in current schema
 \dt
+
 -- list tables in all schemas:
 \dt *.*
+
 -- list with more details (includes size and description).
 \dt+ 
 
@@ -78,8 +82,19 @@ psql -h postgres.sandbox.net -p 5432 -U postgres dvdrental
 \dt *.: 
 \dt+
 
+-- list all functions 
+\df
+
+-- list all views
+\dv
+
+-- list all roles
+\du
+
 -- list schemas
 \dn+ 
+
+\timing
 
 -- quit
 \q
